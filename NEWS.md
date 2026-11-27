@@ -1,3 +1,16 @@
+# nzilbb.labbcat 1.7-0
+
+Minimum LaBB-CAT version *20250430.1502* (preferred: *20251127.1017*)
+
+- Add support for extracting fragments of video via the following new functions,
+  each of which has a *mime.type* parameter that defaults to "audio/wav" but which
+  can be set to "video/mp4" etc.:
+  + *getMediaFragments* (replacing *getSoundFragments*)
+  + *fragmentMedia* (replacing *fragmentAudio*)
+- These functions also include new parameters absent in their audio-only counterparts:
+  + *track.suffix* for specifying a different track other than the default track.
+  + *channel* for WAV files, allows for extracting only the left or only the right channel.
+
 # nzilbb.labbcat 1.6-0
 
 Minimum LaBB-CAT version *20250430.1502* (preferred: *20250819.1454*)
