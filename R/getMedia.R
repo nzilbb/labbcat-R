@@ -10,6 +10,7 @@
 #' @seealso
 #'   - [getTranscriptIds]
 #'   - [getMediaUrl]
+#'   - [getMediaFragments]
 #' @examples 
 #' \dontrun{
 #' ## Download the WAV file for BR2044_OllyOhlson.eaf

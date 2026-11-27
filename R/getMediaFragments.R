@@ -1,12 +1,21 @@
-#' Gets sound fragments from 'LaBB-CAT'.
+#' Gets media fragments from 'LaBB-CAT'.
+#'
+#' This extracts media samples, WAV files by default, but other media types like
+#' MP4 video may be supported if the media is available in the corpus.
 #'
 #' @param labbcat.url URL to the LaBB-CAT instance
-#' @param ids The transcript ID (transcript name) of the sound recording, or
+#' @param ids The transcript ID (transcript name) of the recording, or
 #'   a vector of transcript IDs. 
 #' @param start.offsets The start time in seconds, or a vector of start times.
 #' @param end.offsets The end time in seconds, or a vector of end times.
-#' @param sample.rate Optional sample rate in Hz - if a positive
-#'   integer, then the result is a mono file with the given sample rate.
+#' @param track.suffix The track suffix of the media.
+#' @param mime.type Content-type of the media. Defaults to 'audio/wav' but can specify
+#'   other media types, e.g. 'video/mp4'.
+#' @param sample.rate Optional sample rate in Hz (supported only when
+#'   mime.type == 'audio/wav') - if a positive integer, then the result is a mono
+#'   file with the given sample rate.
+#' @param channel Optional channel to extract (supported only when
+#'   mime.type == 'audio/wav') - 0 for left, 1 for right.
 #' @param path Optional path to directory where the files should be saved.
 #' @param no.progress TRUE to suppress visual progress bar. Otherwise, progress bar will be
 #'   shown when interactive().
@@ -21,24 +30,30 @@
 #' @examples
 #' \dontrun{
 #' ## Get the 5 seconds starting from 10s after the beginning of a recording
-#' wav.file <- getSoundFragments(labbcat.url, "AP2505_Nelson.eaf", 10.0, 15.0, path="samples")
+#' wav.file <- getMediaFragments(labbcat.url, "AP2505_Nelson.eaf", 10.0, 15.0, path="samples")
 #' 
 #' ## Get the 5 seconds starting from 10s as a mono 22kHz file
-#' wav.file <- getSoundFragments(labbcat.url, "AP2505_Nelson.eaf", 10.0, 15.0, 22050)
+#' wav.file <- getMediaFragments(labbcat.url, "AP2505_Nelson.eaf", 10.0, 15.0,
+#'                               mime.type="audio/wav", sample.rate=22050)
 #' 
 #' ## Load some search results previously exported from LaBB-CAT
 #' results <- read.csv("results.csv", header=T)
 #' 
-#' ## Get a list of fragments
-#' wav.files <- getSoundFragments(labbcat.url, results$Transcript, results$Line, results$LineEnd)
-#' 
-#' ## Get a list of fragments
-#' wav.file <- getSoundFragments(
+#' ## Get fragment audio files
+#' wav.files <- getMediaFragments(
 #'               labbcat.url, results$Transcript, results$Line, results$LineEnd)
-#' }
-#' @keywords sample sound fragment wav
 #' 
-getSoundFragments <- function(labbcat.url, ids, start.offsets, end.offsets, sample.rate = NULL, path="", no.progress=FALSE) {
+#' ## Get 'mediapipe' video fragments
+#' mp4.files <- getMediaFragments(
+#'               labbcat.url, results$Transcript, results$Line, results$LineEnd,
+#'               mime.type="video/mp4", track.suffix="_mediapipe")
+#' }
+#' @keywords sample sound fragment wav video
+#' 
+getMediaFragments <- function(labbcat.url, ids, start.offsets, end.offsets,
+                              track.suffix = "", mime.type = "audio/wav",
+                              path="", no.progress=FALSE,
+                              sample.rate = NULL, channel = NULL) {
     
     dir = path
     if (length(ids) > 1) { ## multiple fragments
@@ -76,9 +91,13 @@ getSoundFragments <- function(labbcat.url, ids, start.offsets, end.offsets, samp
     file.names = c()
     r <- 1
     for (graph.id in ids) {
-        parameters <- list(id=graph.id, start=start.offsets[r], end=end.offsets[r])
-        if (!is.null(sample.rate)) parameters <- list(id=graph.id, start=start.offsets[r], end=end.offsets[r], sampleRate=sample.rate)
-        file.name <- paste(dir, stringr::str_replace(graph.id, "\\.[^.]+$",""), "__", start.offsets[r], "-", end.offsets[r], ".wav", sep="")
+        parameters <- list(
+            id=graph.id, start=start.offsets[r], end=end.offsets[r],
+            mimeType=mime.type, trackSuffix=track.suffix)
+        if (!is.null(sample.rate)) parameters$sampleRate <- sample.rate
+        if (!is.null(channel)) parameters$channel <- channel
+        ext = strsplit(mime.type, "/")[[1]][[2]]
+        file.name <- paste0(dir, stringr::str_replace(graph.id, "\\.[^.]+$",""), "__", start.offsets[r], "-", end.offsets[r], ".", ext)
 
         tryCatch({
             resp <- http.post(labbcat.url, "api/media/fragments", parameters, file.name)

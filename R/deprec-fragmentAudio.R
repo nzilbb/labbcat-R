@@ -1,9 +1,4 @@
-#' Gets sound fragments from 'LaBB-CAT'.
-#'
-#' This is a version of [getSoundFragments] that can have a
-#' dataframe of matches piped into it.
-#'
-#' It gets fragments of audio from LaBB-CAT, as wav files.
+#' Deprecated synonym for fragmentMedia.
 #' 
 #' @param matches A dataframe returned by [getMatches] or [getAllUtterances], identifying
 #' the results to which acoustic measurments should be appended. 
@@ -18,6 +13,7 @@
 #' @return `matches` with the acoustic measurements appended as new columns.
 #' 
 #' @seealso
+#'   - [fragmentMedia]
 #'   - [processWithPraat]
 #'   - [getMatches]
 #' @examples
@@ -25,7 +21,7 @@
 #' ## Get all tokens of "the"
 #' the.tokens <- getMatches(labbcat.url, "the")
 #' ## Get a 22kHz sample rate wav file for each matched utterance
-#' the.wavs <- the.tokens |> fragmentTranscripts(sample.rate = 22050)
+#' the.wavs <- the.tokens |> fragmentAudio(sample.rate = 22050)
 #' }
 #' @keywords praat
 #' 
@@ -33,13 +29,14 @@ fragmentAudio <- function(matches,
                           sample.rate = NULL, path="", no.progress=FALSE,
                           start.column=Line, end.column=LineEnd,
                           labbcat.url=NULL) {
+    .Deprecated("fragmentMedia")
     labbcat.url <- determineLabbcatUrl(labbcat.url, matches)
     if (is.null(labbcat.url)) {
         stop("labbcat.url is NULL and could not be inferred", call.=T)
     }
-    return(getSoundFragments(
+    return(getMediaFragments(
         labbcat.url, matches$Transcript,
         matches[[deparse(substitute(start.column))]],
         matches[[deparse(substitute(end.column))]],
-        sample.rate, path, no.progress))
+        sample.rate=sample.rate, path=path, no.progress=no.progress))
 }
