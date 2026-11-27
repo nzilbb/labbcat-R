@@ -27,6 +27,8 @@
 #'   were returned by the server, which *should* be the order that
 #'   they were specified in the id/start/end lists.
 #' 
+#' @seealso
+#'   - [fragmentMedia]
 #' @examples
 #' \dontrun{
 #' ## Get the 5 seconds starting from 10s after the beginning of a recording

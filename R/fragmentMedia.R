@@ -24,6 +24,7 @@
 #' @return `matches` with the acoustic measurements appended as new columns.
 #' 
 #' @seealso
+#'   - [getMediaFragments]
 #'   - [processWithPraat]
 #'   - [getMatches]
 #' @examples
